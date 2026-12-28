@@ -1,0 +1,8 @@
+.DS_Store
+.idea/
+.vscode/
+.claude/
+.superpowers/
+docs/superpowers/
+*.tgz
+__pycache__/
