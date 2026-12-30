@@ -10,6 +10,7 @@ DOCKER = '''#!/bin/sh
 case "$4" in
   *:1.2.3-7) echo "Name: $4" ;;
   *:1.2.3-8) echo "ERROR: connection refused"; exit 1 ;;
+  *:1.2.3-9) echo "ERROR: docker-credential-helper: executable file not found"; exit 1 ;;
   *) echo "ERROR: $4: not found"; exit 1 ;;
 esac
 '''
@@ -71,6 +72,12 @@ class CheckTagTest(unittest.TestCase):
         self.commit('1.2.3-1', base='1.2.4')
         self.assert_refused('1.2.3-1', 'of the base image')
 
+    def test_refuses_a_variant_of_the_base_image(self):
+        for version in ('1.2.3-alpine', '1.2.3-develop'):
+            with self.subTest(version):
+                self.commit(version, app_version=version, base=version)
+                self.assert_refused(version, 'must be a release version')
+
     def test_refuses_versions_outside_the_tag_scheme(self):
         for version in ('0.0.0', '1.2.3-1-develop', '1.2.3-0', '1.2.3+build', '1.2.34'):
             with self.subTest(version):
@@ -86,8 +93,10 @@ class CheckTagTest(unittest.TestCase):
     def test_refuses_an_image_that_exists_or_cannot_be_checked(self):
         self.commit('1.2.3-7')
         self.assert_refused('1.2.3-7', 'exists')
-        self.commit('1.2.3-8')
-        self.assert_refused('1.2.3-8', 'Cannot check')
+        for version in ('1.2.3-8', '1.2.3-9'):
+            with self.subTest(version):
+                self.commit(version)
+                self.assert_refused(version, 'Cannot check')
 
 
 if __name__ == '__main__':

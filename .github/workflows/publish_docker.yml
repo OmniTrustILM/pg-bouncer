@@ -9,9 +9,12 @@ on:
     tags:
       - '*'
 
+# One publisher at a time, and every push waits its turn, so that an older release never moves
+# the floating tags after a newer one.
 concurrency:
-  group: publish-${{ github.ref }}-harbor
-  cancel-in-progress: true
+  group: publish-image-${{ github.ref_type }}
+  cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: read
