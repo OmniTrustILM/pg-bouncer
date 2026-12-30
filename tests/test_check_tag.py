@@ -37,12 +37,14 @@ class CheckTagTest(unittest.TestCase):
                         '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', *arguments],
                        cwd=self.root, check=True)
 
-    def commit(self, version, app_version='1.2.3', image_tag=None, base='v1.2.3'):
+    def commit(self, version, app_version='1.2.3', image_tag=None, base='v1.2.3', digest='', merged=True):
         self.write('Dockerfile', f'FROM example/image:{base}\n')
         self.write('deploy/charts/example/Chart.yaml', f'version: {version}\nappVersion: {app_version}\n')
-        self.write('deploy/charts/example/values.yaml', f'image:\n  tag: {image_tag or version}\n')
+        self.write('deploy/charts/example/values.yaml', f'image:\n  tag: {image_tag or version}\n  digest: "{digest}"\n')
         self.git('add', '.')
         self.git('commit', '-q', '--allow-empty', '-m', version)
+        if merged:
+            self.git('update-ref', 'refs/remotes/origin/main', 'HEAD')
 
     def check(self, tag):
         environment = {**os.environ, 'GITHUB_REF_NAME': tag,
@@ -67,6 +69,14 @@ class CheckTagTest(unittest.TestCase):
         self.assert_refused('1.2.3-2', 'must equal the chart version')
         self.commit('1.2.3-1', image_tag='1.2.3')
         self.assert_refused('1.2.3-1', 'must equal the chart version')
+
+    def test_refuses_a_commit_that_is_not_merged(self):
+        self.commit('1.2.3-1', merged=False)
+        self.assert_refused('1.2.3-1', 'must be merged to main')
+
+    def test_refuses_an_image_digest(self):
+        self.commit('1.2.3-1', digest='sha256:0123')
+        self.assert_refused('1.2.3-1', 'digest must be empty')
 
     def test_refuses_another_version_of_the_base_image(self):
         self.commit('1.2.3-1', base='1.2.4')

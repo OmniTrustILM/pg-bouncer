@@ -34,7 +34,7 @@ A push to `main` publishes a development image, and when the chart changed also 
 
 1. Choose the version. For a new upstream version it is that version, for example `1.27.0-p0`. For a rebuild with fixed packages, or a change of the chart, it is the upstream version with the next counter, for example `1.26.2-p0-1`.
 2. Open a pull request from a branch whose name starts with `release`. Set `version` in `deploy/charts/pg-bouncer/Chart.yaml`, `image.tag` in `values.yaml` and the `image.tag` row in the README of the chart to that version. Set `appVersion` to the upstream version, without the counter.
-3. Tag the merged commit with exactly that version. The tag run first checks the versions and stops when the image tag exists or when the chart did not change since the previous tag. Then it publishes and signs the image, and after it the chart.
+3. Tag the merged commit with exactly that version. The tag run first checks the versions and stops when the commit is not on `main`, when `image.digest` is set, when the image tag exists or when the chart did not change since the previous tag. Then it publishes and signs the image, and after it the chart.
 4. Check that the workflow `Publish Docker image` passed. A critical or high vulnerability that has a fix stops the release of both. When the run fails after the image was published, use `Re-run failed jobs` within one day: a run of all jobs stops because the image tag exists. Later, or when a newer version is already released, release the next version instead, because a re-run moves `latest` back.
 5. Set the next `-develop` version with the next change of the chart.
 

@@ -12,13 +12,19 @@ fail() {
   exit 1
 }
 
+git merge-base --is-ancestor HEAD origin/main \
+  || fail "The commit of the tag '$tag' must be merged to main"
+
 version=$(yq .version "${charts[0]}/Chart.yaml")
 app_version=$(yq .appVersion "${charts[0]}/Chart.yaml")
 image_tag=$(yq .image.tag "${charts[0]}/values.yaml")
+image_digest=$(yq '.image.digest // ""' "${charts[0]}/values.yaml")
 base_version=$(sed -n 's/^FROM [^:]*:v\{0,1\}//p' Dockerfile)
 
 [[ "$tag" == "$version" && "$tag" == "$image_tag" ]] \
   || fail "Tag '$tag' must equal the chart version '$version' and the image tag '$image_tag'"
+[[ -z "$image_digest" ]] \
+  || fail "The image digest must be empty, because the chart uses it instead of the image tag"
 [[ "$app_version" == "$base_version" ]] \
   || fail "The appVersion '$app_version' must equal the version '$base_version' of the base image"
 [[ "$app_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-p[0-9]+)?$ ]] \
