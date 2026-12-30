@@ -38,12 +38,12 @@
       "enabled": false
     },
     {
-      "description": "The chart test installs the new image only when the chart changes too",
+      "description": "The version of the chart follows the version of the image",
       "matchManagers": [
         "dockerfile"
       ],
       "prBodyNotes": [
-        "Before merging, set `version` in `Chart.yaml` to the new upstream version with `-develop`, so that the chart test installs the new image."
+        "Before merging, set `version` in `Chart.yaml` to the new upstream version with `-develop`."
       ]
     },
     {

@@ -23,20 +23,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
-      - name: Compare the tag with the chart version and the image tag
+      - name: Check that the tag can publish the image and the chart
         if: github.ref_type == 'tag'
-        run: |
-          version=$(yq ".version" deploy/charts/pg-bouncer/Chart.yaml)
-          image_tag=$(yq ".image.tag" deploy/charts/pg-bouncer/values.yaml)
-          if ! [[ "$GITHUB_REF_NAME" == "$version" && "$GITHUB_REF_NAME" == "$image_tag" ]]; then
-            echo "::error::Tag '$GITHUB_REF_NAME' must equal the chart version '$version' and the image tag '$image_tag'"
-            exit 1
-          fi
-          if [[ "$version" == *-develop ]]; then
-            echo "::error::Tag '$GITHUB_REF_NAME' is a development version"
-            exit 1
-          fi
+        run: .github/scripts/check-tag.sh pgbouncer
 
   publish:
     needs: check-tag
