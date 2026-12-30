@@ -35,7 +35,7 @@ base_version=$(sed -n 's/^FROM [^:]*:v\{0,1\}//p' Dockerfile)
 # The chart is published only when it changed since the previous tag.
 previous=$(git describe --tags --abbrev=0 'HEAD^' 2>/dev/null || true)
 if [[ -n "$previous" ]]; then
-  changed=$(git diff --name-only "$previous" HEAD -- deploy/charts)
+  changed=$(git diff --name-only "$previous" HEAD -- "${charts[0]}")
   [[ -n "$changed" ]] \
     || fail "The chart did not change since the tag '$previous'; delete that tag if it was not released"
 fi
