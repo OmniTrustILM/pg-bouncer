@@ -1,0 +1,65 @@
+name: Publish Docker image
+
+# A tag publishes the image and then the chart that installs it, so that no chart is released
+# without its image.
+
+on:
+  push:
+    branches: [ main ]
+    tags:
+      - '*'
+
+concurrency:
+  group: publish-${{ github.ref }}-harbor
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check-tag:
+    name: Check the tag
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compare the tag with the chart version and the image tag
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(yq ".version" deploy/charts/pg-bouncer/Chart.yaml)
+          image_tag=$(yq ".image.tag" deploy/charts/pg-bouncer/values.yaml)
+          if ! [[ "$GITHUB_REF_NAME" == "$version" && "$GITHUB_REF_NAME" == "$image_tag" ]]; then
+            echo "::error::Tag '$GITHUB_REF_NAME' must equal the chart version '$version' and the image tag '$image_tag'"
+            exit 1
+          fi
+          if [[ "$version" == *-develop ]]; then
+            echo "::error::Tag '$GITHUB_REF_NAME' is a development version"
+            exit 1
+          fi
+
+  publish:
+    needs: check-tag
+    permissions:
+      contents: read
+      checks: write
+    uses: OmniTrustILM/.github/.github/workflows/containers-build-and-push.yml@main
+    secrets:
+      CONTAINER_REGISTRY_USERNAME: ${{ secrets.CONTAINER_REGISTRY_USERNAME }}
+      CONTAINER_REGISTRY_PASSWORD: ${{ secrets.CONTAINER_REGISTRY_PASSWORD }}
+      COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+      COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+    with:
+      image: ilm/pgbouncer
+      cache-scope: pgbouncer
+      build-args: PACKAGES_REFRESHED=${{ github.run_id }}-${{ github.run_attempt }}
+
+  publish-chart:
+    if: github.ref_type == 'tag'
+    needs: publish
+    uses: OmniTrustILM/.github/.github/workflows/charts-publish.yml@main
+    secrets:
+      HELM_USERNAME: ${{ secrets.CONTAINER_REGISTRY_USERNAME }}
+      HELM_PASSWORD: ${{ secrets.CONTAINER_REGISTRY_PASSWORD }}
+      COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+      COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}

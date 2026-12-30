@@ -51,3 +51,6 @@ jobs:
     name: Lint
     if: github.event_name == 'pull_request'
     uses: OmniTrustILM/.github/.github/workflows/charts-test.yml@main
+    with:
+      # The chart's ci/ values select this image, which is built from the Dockerfile.
+      image: hub.omnitrustregistry.com/ilm/pgbouncer:ci-test

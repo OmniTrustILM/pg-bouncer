@@ -1,0 +1,24 @@
+name: Test Docker image
+
+on:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number || github.ref }}-docker-test
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    permissions:
+      contents: read
+      checks: write
+    uses: OmniTrustILM/.github/.github/workflows/containers-test.yml@main
+    with:
+      image: ilm/pgbouncer
+      cache-scope: pgbouncer
+      build-args: PACKAGES_REFRESHED=${{ github.run_id }}-${{ github.run_attempt }}
