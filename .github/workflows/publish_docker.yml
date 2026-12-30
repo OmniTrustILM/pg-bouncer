@@ -1,0 +1,60 @@
+name: Publish Docker image
+
+# A tag publishes the image and then the chart that installs it, so that no chart is released
+# without its image.
+
+on:
+  push:
+    branches: [ main ]
+    tags:
+      - '*'
+
+# One publisher at a time, and every push waits its turn, so that an older release never moves
+# the floating tags after a newer one.
+concurrency:
+  group: publish-image-${{ github.ref_type }}
+  cancel-in-progress: false
+  queue: max
+
+permissions:
+  contents: read
+
+jobs:
+  check-tag:
+    name: Check the tag
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check that the tag can publish the image and the chart
+        if: github.ref_type == 'tag'
+        run: .github/scripts/check-tag.sh pgbouncer
+
+  publish:
+    needs: check-tag
+    permissions:
+      contents: read
+      checks: write
+    uses: OmniTrustILM/.github/.github/workflows/containers-build-and-push.yml@main
+    secrets:
+      CONTAINER_REGISTRY_USERNAME: ${{ secrets.CONTAINER_REGISTRY_USERNAME }}
+      CONTAINER_REGISTRY_PASSWORD: ${{ secrets.CONTAINER_REGISTRY_PASSWORD }}
+      COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+      COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+    with:
+      image: ilm/pgbouncer
+      cache-scope: pgbouncer
+      build-args: PACKAGES_REFRESHED=${{ github.run_id }}-${{ github.run_attempt }}
+
+  publish-chart:
+    if: github.ref_type == 'tag'
+    needs: publish
+    uses: OmniTrustILM/.github/.github/workflows/charts-publish.yml@main
+    secrets:
+      HELM_USERNAME: ${{ secrets.CONTAINER_REGISTRY_USERNAME }}
+      HELM_PASSWORD: ${{ secrets.CONTAINER_REGISTRY_PASSWORD }}
+      COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+      COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}

@@ -27,13 +27,29 @@
         "custom.regex"
       ],
       "prBodyNotes": [
-        "Before merging, update `version` in `Chart.yaml`, and when the main image changes also `appVersion` and the image tag in the README of the chart."
+        "Before merging, update `version` in `Chart.yaml`."
+      ]
+    },
+    {
+      "description": "The release of this repository sets the image it builds",
+      "matchPackageNames": [
+        "hub.omnitrustregistry.com/ilm/pgbouncer"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "The version of the chart follows the version of the image",
+      "matchManagers": [
+        "dockerfile"
+      ],
+      "prBodyNotes": [
+        "Before merging, set `version` in `Chart.yaml` to the new upstream version with `-develop`."
       ]
     },
     {
       "description": "The tags end with a build number",
       "matchPackageNames": [
-        "hub.omnitrustregistry.com/ilm/pgbouncer"
+        "edoburu/pgbouncer"
       ],
       "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(-p?(?<build>\\d+))?$"
     }

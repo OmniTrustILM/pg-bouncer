@@ -1,12 +1,12 @@
 name: Publish Chart
 
+# Publishes development versions. A tag publishes the chart in publish_docker.yml.
+
 on:
   push:
     paths:
       - 'deploy/charts/**'
     branches: [ main ]
-    tags:
-      - '*'
 
 # One publisher at a time per ref, and every push waits its turn: each run publishes only
 # what its own push changed.
@@ -19,24 +19,7 @@ permissions:
   contents: read
 
 jobs:
-  check-tag:
-    name: Check the tag
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Compare the tag with the chart version
-        if: github.ref_type == 'tag'
-        run: |
-          version=$(yq ".version" < deploy/charts/pg-bouncer/Chart.yaml)
-          if [[ "$GITHUB_REF_NAME" != "$version" ]]; then
-            echo "::error::Tag '$GITHUB_REF_NAME' does not match the chart version '$version'"
-            exit 1
-          fi
-
   publish:
-    needs: check-tag
     uses: OmniTrustILM/.github/.github/workflows/charts-publish.yml@main
     secrets:
       HELM_USERNAME: ${{ secrets.CONTAINER_REGISTRY_USERNAME }}
