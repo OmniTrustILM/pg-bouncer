@@ -217,6 +217,9 @@ section:
     auth_file: "/etc/pgbouncer/userlist.txt"
     pool_mode: "transaction"
     server_reset_query: "DISCARD ALL"
+    # In transaction mode, PgBouncer runs the reset query only with this setting. Without it, the next client gets the
+    # session advisory locks and, before PostgreSQL 18, the search_path that the previous one left on the connection
+    server_reset_query_always: "1"
     max_prepared_statements: "10"
     max_client_conn: "1000"
     listen_addr: "0.0.0.0"
