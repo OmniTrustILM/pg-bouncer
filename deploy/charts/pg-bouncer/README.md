@@ -199,4 +199,4 @@ See dependent charts for the description of available parameters.
 
 A nonempty name takes precedence over inline credentials and suppresses the matching generated credential Secret. Empty keeps the current generated-Secret behavior. The referenced bundle must exist in the release namespace before the workload starts, and its name must differ from `pg-bouncer-secret`, the Secret that the chart generates. Secret contents are not read during rendering; update the workload explicitly after changing external credentials.
 
-The key contains the complete userlist file. Keep the nonsecret database username used by auth_user configured.
+The key contains the complete userlist file. PgBouncer reads two quotation marks inside a quoted name or password as one, and takes a backslash as it is. Keep the nonsecret database username used by auth_user configured.
