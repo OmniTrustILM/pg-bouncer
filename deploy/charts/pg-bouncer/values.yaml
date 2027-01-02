@@ -68,6 +68,7 @@ database:
   name: "ilmdb"
   username: "ilmuser"
   password: "your-strong-password"
+  # not read by this chart, use section.pgbouncer.auth_type
   # see https://www.pgbouncer.org/config.html#auth_type for more information
   authType: "plain"
 httpProxy: ""
