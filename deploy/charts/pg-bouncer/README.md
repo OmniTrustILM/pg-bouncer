@@ -38,7 +38,7 @@ For the basic installation, run:
 helm install --namespace ilm -f values.yaml ilm-pg-bouncer oci://hub.omnitrustregistry.com/ilm-helm/pg-bouncer --version <version>
 ```
 
-Replace `<version>` with a released version of the chart and always name it. Every version of this chart has a suffix, such as `1.26.2-p0`, which Helm reads as a pre-release, so without `--version` Helm can install a development version.
+Replace `<version>` with a released version of the chart and always name it. Every version of this chart has a suffix, such as `1.26.2-p0`, which Helm reads as a pre-release. Without `--version`, Helm does not select one of them, and it can install a development version.
 
 **Save your configuration**
 
